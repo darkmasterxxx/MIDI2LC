@@ -1,0 +1,24 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: chmod +x build_app.sh && ./build_app.sh
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          FLAGS=""
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then FLAGS="--prerelease"; fi
+          TITLE="MIDI2LC $(echo "${GITHUB_REF_NAME#v}" | sed 's/-beta/ Beta/')"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" MIDI2LC-*.dmg --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" MIDI2LC-*.dmg $FLAGS --generate-notes --title "$TITLE"
+          fi

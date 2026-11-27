@@ -1,0 +1,19 @@
+.build/
+.swiftpm/
+*.app
+*.dmg
+.dmg-stage/
+.DS_Store
+xcuserdata/
+
+# never commit secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.p8
+*.cer
+*.mobileprovision
+secrets.*
+.icon*

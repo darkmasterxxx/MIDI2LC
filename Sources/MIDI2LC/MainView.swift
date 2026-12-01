@@ -24,7 +24,7 @@ struct MainView: View {
             Text("MIDI2LC \(appVersion) · open source (GPL-3.0-or-later) · written by Claude · not affiliated with LightCraft, MIDI2LR or AKAI")
                 .font(.caption2).foregroundStyle(.secondary).padding(6)
         }
-        .frame(minWidth: 820, minHeight: 540)
+        .frame(minWidth: 1000, minHeight: 540)
     }
 }
 
@@ -89,34 +89,35 @@ struct ControlPicker: View {
     @ObservedObject var engine: Engine
     @Binding var selection: String
     private var sections: [String] { Array(Set(engine.controlList.map(\.section))).sorted() }
+    private func isListed(_ id: String) -> Bool {
+        if id.hasPrefix(MaskSliders.prefix) { return MaskSliders.find(String(id.dropFirst(MaskSliders.prefix.count))) != nil }
+        return engine.controlList.contains(where: { $0.id == id })
+    }
     var body: some View {
-        if engine.controlList.isEmpty {
-            TextField("slider id (start LightCraft to pick from a list)", text: $selection)
-                .frame(minWidth: 260)
-        } else {
-            Picker("", selection: $selection) {
-                if !engine.controlList.contains(where: { $0.id == selection }) {
-                    Text(selection).tag(selection)
-                }
-                ForEach(sections, id: \.self) { sec in
-                    Section(sec) {
-                        ForEach(engine.controlList.filter { $0.section == sec }) { c in
-                            Text("\(c.label)  (\(c.id))").tag(c.id)
-                        }
+        Picker("", selection: $selection) {
+            if !isListed(selection) { Text(engine.sliderLabel(selection)).tag(selection) }
+            Section("Mask (local adjustment)") {
+                ForEach(MaskSliders.all) { s in Text("\(s.label)  (mask)").tag(MaskSliders.prefix + s.key) }
+            }
+            ForEach(sections, id: \.self) { sec in
+                Section(sec) {
+                    ForEach(engine.controlList.filter { $0.section == sec }) { c in
+                        Text("\(c.label)  (\(c.id))").tag(c.id)
                     }
                 }
             }
-            .labelsHidden()
-            .frame(minWidth: 260)
         }
+        .labelsHidden()
+        .frame(minWidth: 260)
     }
 }
 
 struct AnalogTab: View {
     @ObservedObject var engine: Engine
+    private var sections: [String] { Array(Set(engine.controlList.map(\.section))).sorted() }
     var body: some View {
         VStack(alignment: .leading) {
-            Text("Each fader or knob drives one LightCraft slider. Click Learn, then move the control on the MIDI Mix. Min/Max are optional (leave blank for the slider's full range).")
+            Text("Each fader or knob drives one LightCraft slider. Learn = choose the MIDI Mix control: click Learn, then move a fader or knob. Listen = choose the LightCraft slider: click Listen, then move that slider in LightCraft (global or in the mask panel). Mask sliders adjust the mask selected in LightCraft. Min/Max are optional (blank = full range).")
                 .font(.caption).foregroundStyle(.secondary)
             List {
                 ForEach($engine.analogRows) { $row in
@@ -126,9 +127,13 @@ struct AnalogTab: View {
                             Text("CC \(row.cc)").font(.caption).foregroundStyle(.secondary)
                         }
                         .frame(width: 150, alignment: .leading)
-                        Button(engine.learning == row.id ? "Move a control…" : "Learn") {
-                            engine.learning = engine.learning == row.id ? nil : row.id
-                        }
+                        Button(engine.learning == row.id ? "Move control…" : "Learn") { engine.toggleLearn(row.id) }
+                            .frame(width: 100)
+                            .help("Learn: move a fader or knob on the MIDI Mix to assign it to this row")
+                        Button(engine.listening == row.id ? "Move slider…" : "Listen") { engine.toggleListen(row.id) }
+                            .frame(width: 100)
+                            .disabled(engine.lcStatus != "Connected")
+                            .help("Listen: move a slider in LightCraft (Edit or mask panel) to assign it to this row")
                         ControlPicker(engine: engine, selection: $row.control)
                         OptNumberField(title: "min", value: $row.min)
                         OptNumberField(title: "max", value: $row.max)
@@ -141,6 +146,26 @@ struct AnalogTab: View {
             HStack {
                 Button("Add fader / knob") {
                     engine.analogRows.append(AnalogRow(cc: 16, control: "light.exposure"))
+                }
+                Menu("Add slider") {
+                    Menu("Mask (local adjustment)") {
+                        ForEach(MaskSliders.all) { s in
+                            Button(s.label) { engine.addSlider(MaskSliders.prefix + s.key) }
+                        }
+                    }
+                    ForEach(sections, id: \.self) { sec in
+                        Menu(sec) {
+                            ForEach(engine.controlList.filter { $0.section == sec }) { c in
+                                Button(c.label) { engine.addSlider(c.id) }
+                            }
+                        }
+                    }
+                }
+                .help("Pick a LightCraft slider (global, or a mask-panel slider), then move the fader or knob you want for it")
+                Menu("Sort") {
+                    Button("Sort by Name") { engine.sortAnalog(.name) }
+                    Button("Sort by LightCraft slider") { engine.sortAnalog(.slider) }
+                    Button("Sort by CC number") { engine.sortAnalog(.cc) }
                 }
                 Button("Reset all to defaults") { engine.resetDefaults() }
                 Spacer()
@@ -182,9 +207,7 @@ struct ButtonsTab: View {
                             Text("Note \(row.note)").font(.caption).foregroundStyle(.secondary)
                         }
                         .frame(width: 120, alignment: .leading)
-                        Button(engine.learning == row.id ? "Press a button…" : "Learn") {
-                            engine.learning = engine.learning == row.id ? nil : row.id
-                        }
+                        Button(engine.learning == row.id ? "Press a button…" : "Learn") { engine.toggleLearn(row.id) }
                         Menu(presetName(row)) {
                             ForEach(presets) { p in
                                 Button(p.name) { row.command = p.command; row.paramsJSON = p.params }
@@ -204,6 +227,7 @@ struct ButtonsTab: View {
                 Button("Add button") {
                     engine.buttonRows.append(ButtonRow(note: 1, command: "photo.rate", paramsJSON: "{\"rating\":1}"))
                 }
+                Menu("Sort") { Button("Sort by Name") { engine.sortButtons() } }
                 Button("Reset all to defaults") { engine.resetDefaults() }
                 Spacer()
             }

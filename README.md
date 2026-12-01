@@ -4,7 +4,7 @@
 Faders, knobs and buttons drive LightCraft's develop sliders and commands, with a built-in
 mapping editor. macOS, open source (GPL-3.0-or-later).
 
-> **Version 1.0.0 Beta.** It works on the maintainer's hardware, but it is young software.
+> **Version 1.1.0 Alpha.** It works on the maintainer's hardware, but it is young software.
 > Expect rough edges and please [report issues](../../issues).
 
 ## Inspiration and credits
@@ -50,6 +50,15 @@ Review the code like any other contribution before trusting it. AI-assisted pull
   from a list, optional min/max range, button presets (ratings, next/previous photo, undo/redo) or any custom
   LightCraft command with JSON parameters. Saved automatically.
 - **Pickup (soft takeover)** so physical positions never make a slider jump.
+- **Listen**: the counterpart of Learn. Learn picks the MIDI Mix control; **Listen picks the LightCraft slider**:
+  click Listen on a row, then move any slider in LightCraft and MIDI2LC assigns it.
+- **Mask-panel (local adjustment) sliders**: *Add slider → Mask (local adjustment)* offers Exposure, Contrast, Clarity,
+  Dehaze, Temp, Tint, Saturation, Sharpness, Noise, Amount, Grain, Lens Blur and more. They drive the mask selected in
+  LightCraft through `mask.adjust`, on any fader or knob. Listen can also find them (move the slider in the mask panel).
+  Alpha limits: mask sliders have no pickup (the value follows the control as soon as you move it), the slider names and
+  ranges are Lightroom-style defaults (edit Min/Max if LightCraft differs), and each move may add undo steps.
+- **Add slider** menu: choose any LightCraft slider (global or mask), then move the fader or knob you want for it.
+- **Sort** menu (*Sort by Name*, by LightCraft slider, or by CC number) for the Faders & Knobs list.
 - Fader moves are grouped into a single undo step and batched for low latency.
 - **Start / Restart LightCraft** buttons, because LightCraft only accepts connections when launched with its control port.
 
@@ -86,9 +95,9 @@ Requires the Xcode command-line tools (`xcode-select --install`). No third-party
 
 ## Versioning
 
-Releases use `MAJOR.MINOR.PATCH` and carry a **Beta** label for now: **1.0.0 Beta**, **1.0.1 Beta**, **1.1.0 Beta**, …
-(patch = fixes, minor = new features). The maintainer decides when to drop "Beta". The current version is in
-[`VERSION`](VERSION) (`1.0.0-beta`); history is in [CHANGELOG](CHANGELOG.md).
+Releases use `MAJOR.MINOR.PATCH` with a stage label (**Alpha** or **Beta**) for now, for example **1.0.0 Beta**,
+**1.1.0 Alpha** (patch = fixes, minor = new features). The maintainer decides when to drop the label. The current
+version is in [`VERSION`](VERSION) (`1.1.0-alpha`); history is in [CHANGELOG](CHANGELOG.md).
 
 ## Privacy and security
 

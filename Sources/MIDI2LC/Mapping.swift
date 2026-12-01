@@ -24,6 +24,31 @@ struct ButtonRow: Identifiable, Codable, Equatable {
 
 struct MappingFile: Codable { var analog: [AnalogRow]; var buttons: [ButtonRow] }
 
+/// LightCraft mask panel (local adjustment) sliders, driven with `mask.adjust {values: {key: value}}`.
+/// A row targets one with control id "mask:<key>". Ranges are Lightroom-style defaults; LightCraft clamps values.
+struct MaskSlider: Identifiable { let key: String; let label: String; let min: Double; let max: Double; var id: String { key } }
+enum MaskSliders {
+    static let prefix = "mask:"
+    private static func s(_ k: String, _ l: String, _ lo: Double = -100, _ hi: Double = 100) -> MaskSlider {
+        MaskSlider(key: k, label: l, min: lo, max: hi)
+    }
+    static let all: [MaskSlider] = [
+        s("amount", "Amount", 0, 100),
+        s("temp", "Temp"), s("tint", "Tint"), s("exposure", "Exposure", -5, 5),
+        s("contrast", "Contrast"), s("highlights", "Highlights"), s("shadows", "Shadows"),
+        s("whites", "Whites"), s("blacks", "Blacks"),
+        s("texture", "Texture"), s("clarity", "Clarity"), s("dehaze", "Dehaze"),
+        s("hue", "Hue"), s("saturation", "Saturation"),
+        s("sharpness", "Sharpness"), s("noise", "Noise"), s("moire", "Moiré"), s("defringe", "Defringe"),
+        s("color_hue", "Color tone: Hue", 0, 360), s("color_sat", "Color tone: Saturation", 0, 100),
+        s("grain", "Grain", 0, 100),
+        s("lens_blur", "Lens Blur", 0, 100), s("lens_blur_boost", "Lens Blur: Boost", 0, 100),
+        s("lens_blur_transition", "Lens Blur: Transition", 0, 100)
+    ]
+    static let keys = Set(all.map { $0.key })
+    static func find(_ key: String) -> MaskSlider? { all.first { $0.key == key } }
+}
+
 enum MidiMixNames {
     static let faders = [19, 23, 27, 31, 49, 53, 57, 61]
     static let knobTop = [16, 20, 24, 28, 46, 50, 54, 58]

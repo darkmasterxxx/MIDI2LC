@@ -68,6 +68,14 @@ final class LCClient {
         send(["method": "engine.execute",
               "params": ["command": "develop.set", "params": ["values": values]]])
     }
+    func setMask(_ values: [String: Double]) {
+        send(["method": "engine.execute",
+              "params": ["command": "mask.adjust", "params": ["values": values]]])
+    }
+    @discardableResult
+    func requestInspect() -> Int {
+        send(["method": "engine.execute", "params": ["command": "photo.inspect", "params": [String: Any]()]])
+    }
     func run(_ command: String, _ params: [String: Any]) {
         send(["method": "engine.execute", "params": ["command": command, "params": params]])
     }

@@ -1,6 +1,14 @@
 # Changelog
 
-Versions follow `MAJOR.MINOR.PATCH` with a **Beta** label for now (1.0.0 Beta, 1.0.1 Beta, 1.1.0 Beta, …).
+Versions follow `MAJOR.MINOR.PATCH` with a stage label for now (**Alpha** or **Beta**), e.g. 1.0.0 Beta, 1.1.0 Alpha.
+
+## [1.1.0 Alpha] - 2026-12-01
+- **Listen**: assign the LightCraft slider of a row by moving it in LightCraft (counterpart of Learn).
+- **Mask-panel (local adjustment) sliders** (Exposure, Contrast, Clarity, Dehaze, Temp, Tint, Saturation, Sharpness,
+  Noise, Amount, Grain, Lens Blur, …) via `mask.adjust`, assignable to any fader or knob; found by Listen too.
+- **Add slider** menu: pick any LightCraft slider (global or mask), then move the fader/knob to use.
+- **Sort** menu for the Faders & Knobs list (by Name, LightCraft slider, CC number); Sort by Name for Buttons.
+- Wider window; row buttons Learn / Listen.
 
 ## [1.0.0 Beta] - 2026-11-25
 First public beta (`VERSION` = `1.0.0-beta`).
